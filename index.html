@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LogopedIA · Banco de Contenido Terapéutico</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', system-ui, sans-serif; background: #f4f6f9; color: #1a1a2e; min-height: 100vh; }
+
+    header {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white; padding: 20px 32px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .logo { font-size: 28px; font-weight: 800; letter-spacing: -1px; }
+    .logo span { color: #7c83ff; }
+    .tagline { font-size: 13px; color: #a0a8c0; margin-top: 2px; }
+    .badge {
+      margin-left: auto; background: #22c55e22; color: #22c55e;
+      border: 1px solid #22c55e44; padding: 4px 12px;
+      border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+
+    nav {
+      background: white; border-bottom: 1px solid #e2e8f0;
+      display: flex; padding: 0 24px; gap: 4px;
+      position: sticky; top: 0; z-index: 10;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+    }
+    .tab {
+      padding: 14px 20px; font-size: 14px; font-weight: 600;
+      border: none; background: none; cursor: pointer;
+      color: #64748b; border-bottom: 3px solid transparent;
+      transition: all 0.2s; white-space: nowrap;
+    }
+    .tab:hover { color: #7c83ff; }
+    .tab.active { color: #7c83ff; border-bottom-color: #7c83ff; }
+
+    .container { max-width: 1100px; margin: 0 auto; padding: 28px 20px; }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .panel-header { margin-bottom: 24px; }
+    .panel-header h2 { font-size: 22px; font-weight: 700; color: #1a1a2e; }
+    .panel-header p { color: #64748b; margin-top: 4px; font-size: 14px; }
+
+    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
+    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+
+    .controls {
+      background: white; border-radius: 12px; padding: 20px;
+      border: 1px solid #e2e8f0; position: sticky; top: 65px;
+    }
+    .controls h3 { font-size: 14px; font-weight: 700; color: #374151; margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 13px; font-weight: 600; color: #374151; margin-bottom: 6px; }
+    .field select {
+      width: 100%; padding: 9px 12px; border: 1.5px solid #e2e8f0;
+      border-radius: 8px; font-size: 14px; color: #1a1a2e;
+      background: #f8fafc; cursor: pointer; appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2364748b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat; background-position: right 10px center;
+    }
+    .field select:focus { outline: none; border-color: #7c83ff; }
+
+    .btn-gen {
+      width: 100%; padding: 12px; background: #7c83ff; color: white;
+      border: none; border-radius: 8px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s; margin-top: 6px;
+    }
+    .btn-gen:hover { background: #6366f1; transform: translateY(-1px); }
+    .btn-gen:active { transform: translateY(0); }
+
+    .btn-otro {
+      width: 100%; padding: 9px; background: #f1f5f9; color: #475569;
+      border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s; margin-top: 8px;
+    }
+    .btn-otro:hover { background: #e2e8f0; }
+
+    .output {
+      background: white; border-radius: 12px; padding: 28px;
+      border: 1px solid #e2e8f0; min-height: 300px;
+    }
+
+    .empty-state {
+      display: flex; flex-direction: column; align-items: center;
+      justify-content: center; height: 300px; color: #94a3b8; text-align: center;
+    }
+    .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+    .empty-state p { font-size: 15px; }
+
+    /* Output content styles */
+    .result-title {
+      font-size: 20px; font-weight: 800; color: #1a1a2e;
+      margin-bottom: 6px; padding-bottom: 12px;
+      border-bottom: 2px solid #7c83ff22;
+    }
+    .result-meta {
+      display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .tag {
+      background: #7c83ff15; color: #6366f1; padding: 3px 10px;
+      border-radius: 20px; font-size: 12px; font-weight: 600;
+    }
+    .tag.green { background: #22c55e15; color: #16a34a; }
+    .tag.orange { background: #f9731615; color: #ea580c; }
+
+    .cuento-texto {
+      font-size: 15px; line-height: 1.9; color: #374151;
+      background: #fafbff; border-radius: 8px; padding: 18px;
+      margin-bottom: 20px; border-left: 3px solid #7c83ff;
+    }
+    .cuento-texto strong { color: #6366f1; }
+
+    .section-label {
+      font-size: 12px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.8px; color: #94a3b8; margin: 18px 0 10px;
+    }
+
+    .preguntas { list-style: none; }
+    .preguntas li {
+      padding: 10px 14px; margin-bottom: 6px;
+      background: #f8fafc; border-radius: 8px; font-size: 14px;
+      color: #374151; border-left: 3px solid #22c55e;
+    }
+    .preguntas li span { color: #22c55e; font-weight: 700; margin-right: 8px; }
+
+    .nota-clinica {
+      background: #fff8ed; border: 1px solid #fde68a;
+      border-radius: 8px; padding: 14px 16px; font-size: 13px;
+      color: #78350f; line-height: 1.7;
+    }
+    .nota-clinica strong { display: block; margin-bottom: 6px; color: #92400e; }
+
+    /* Fichas */
+    .ficha-obj {
+      background: #f0f4ff; border-radius: 8px; padding: 12px 16px;
+      font-size: 14px; color: #3730a3; margin-bottom: 18px;
+      border-left: 3px solid #6366f1;
+    }
+    .ejercicio {
+      border: 1px solid #e2e8f0; border-radius: 10px;
+      margin-bottom: 12px; overflow: hidden;
+    }
+    .ejercicio-header {
+      background: #f8fafc; padding: 10px 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .ej-num {
+      background: #7c83ff; color: white; width: 24px; height: 24px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 700; flex-shrink: 0;
+    }
+    .ej-titulo { font-size: 14px; font-weight: 700; color: #1a1a2e; }
+    .ej-nivel {
+      margin-left: auto; font-size: 11px; font-weight: 600;
+      padding: 2px 8px; border-radius: 10px;
+    }
+    .nivel-basico { background: #dcfce7; color: #166534; }
+    .nivel-medio { background: #fef9c3; color: #854d0e; }
+    .nivel-avanzado { background: #fee2e2; color: #991b1b; }
+
+    .ejercicio-body { padding: 14px 16px; }
+    .ej-instrucciones { font-size: 13px; color: #64748b; margin-bottom: 8px; font-style: italic; }
+    .ej-contenido { font-size: 14px; color: #1a1a2e; line-height: 1.7; white-space: pre-line; }
+
+    .criterios-box {
+      background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px;
+      padding: 12px 16px; margin-top: 16px; font-size: 13px; color: #166534;
+    }
+    .tarea-box {
+      background: #fef3c7; border: 1px solid #fde68a; border-radius: 8px;
+      padding: 12px 16px; margin-top: 10px; font-size: 13px; color: #78350f;
+    }
+
+    /* Actividades */
+    .actividad-card {
+      background: #fafbff; border: 1px solid #e2e8f0;
+      border-radius: 10px; padding: 20px; margin-bottom: 16px;
+    }
+    .act-titulo { font-size: 16px; font-weight: 700; color: #1a1a2e; margin-bottom: 8px; }
+    .act-obj { font-size: 13px; color: #6366f1; font-weight: 600; margin-bottom: 12px; }
+    .act-pasos { list-style: none; }
+    .act-pasos li {
+      padding: 8px 0; font-size: 14px; color: #374151;
+      border-bottom: 1px dashed #e2e8f0; display: flex; gap: 10px;
+    }
+    .act-pasos li:last-child { border-bottom: none; }
+    .act-pasos li .paso-num { color: #7c83ff; font-weight: 700; flex-shrink: 0; }
+    .act-variaciones {
+      margin-top: 12px; padding: 10px 14px;
+      background: #f0f4ff; border-radius: 8px; font-size: 13px; color: #4338ca;
+    }
+
+    /* Trabalenguas */
+    .tw-list { list-style: none; }
+    .tw-item {
+      padding: 14px 18px; margin-bottom: 10px;
+      background: #fafbff; border-radius: 10px;
+      border-left: 4px solid #7c83ff; font-size: 15px;
+      color: #374151; line-height: 1.6; font-style: italic;
+    }
+    .tw-item .tw-num { color: #7c83ff; font-weight: 700; font-style: normal; margin-right: 8px; }
+    .tw-instruccion {
+      background: #1a1a2e; color: #a0a8c0; padding: 12px 16px;
+      border-radius: 8px; font-size: 13px; margin-bottom: 18px; line-height: 1.6;
+    }
+
+    .btn-actions {
+      display: flex; gap: 10px; margin-top: 20px; padding-top: 16px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .btn-print {
+      padding: 9px 18px; background: #f1f5f9; color: #475569;
+      border: 1.5px solid #e2e8f0; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-print:hover { background: #e2e8f0; }
+    .btn-copy {
+      padding: 9px 18px; background: #1a1a2e; color: white;
+      border: none; border-radius: 8px; font-size: 13px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-copy:hover { background: #374151; }
+
+    @media print {
+      header, nav, .controls, .btn-actions { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .output { border: none; padding: 0; box-shadow: none; }
+      body { background: white; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="logo">Logoped<span>IA</span></div>
+    <div class="tagline">Banco de Contenido Terapéutico · Sin IA necesaria</div>
+  </div>
+  <div class="badge">✓ Funciona sin internet</div>
+</header>
+
+<nav>
+  <button class="tab active" onclick="showTab('cuentos')">📖 Cuentos</button>
+  <button class="tab" onclick="showTab('fichas')">📋 Fichas</button>
+  <button class="tab" onclick="showTab('actividades')">⚡ Actividades</button>
+  <button class="tab" onclick="showTab('trabalenguas')">🗣️ Trabalenguas</button>
+</nav>
+
+<div class="container">
+
+  <!-- CUENTOS -->
+  <div id="panel-cuentos" class="panel active">
+    <div class="panel-header">
+      <h2>Cuentos Terapéuticos</h2>
+      <p>Selecciona fonema y edad para obtener un cuento con palabras objetivo marcadas y preguntas de comprensión.</p>
+    </div>
+    <div class="layout">
+      <div class="controls">
+        <h3>Filtros</h3>
+        <div class="field">
+          <label>Fonema objetivo</label>
+          <select id="c-fonema">
+            <option value="">— Selecciona —</option>
+            <option value="r">/ r / vibrante simple</option>
+            <option value="rr">/ rr / vibrante múltiple</option>
+            <option value="s">/ s / sibilante</option>
+            <option value="l">/ l / lateral</option>
+            <option value="ch">/ ch / africada</option>
+            <option value="k">/ k / velar</option>
+            <option value="pb">/ p / y / b / bilabiales</option>
+            <option value="vocab">Vocabulario general</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Rango de edad</label>
+          <select id="c-edad">
+            <option value="">— Cualquier edad —</option>
+            <option value="3-5">3 a 5 años</option>
+            <option value="5-8">5 a 8 años</option>
+            <option value="8+">8 años en adelante</option>
+          </select>
+        </div>
+        <button class="btn-gen" onclick="generarCuento()">Generar cuento</button>
+        <button class="btn-otro" onclick="siguienteCuento()">Otro resultado</button>
+      </div>
+      <div class="output" id="out-cuentos">
+        <div class="empty-state">
+          <div class="icon">📖</div>
+          <p>Selecciona un fonema y pulsa<br><strong>Generar cuento</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FICHAS -->
+  <div id="panel-fichas" class="panel">
+    <div class="panel-header">
+      <h2>Fichas de Ejercicios</h2>
+      <p>Genera una ficha completa lista para imprimir, con 8 ejercicios progresivos.</p>
+    </div>
+    <div class="layout">
+      <div class="controls">
+        <h3>Filtros</h3>
+        <div class="field">
+          <label>Área terapéutica</label>
+          <select id="f-area">
+            <option value="">— Selecciona —</option>
+            <option value="r-basico">Dislalia /r/ · Básico</option>
+            <option value="r-avanzado">Dislalia /r/ · Avanzado (grupos)</option>
+            <option value="s">Dislalia /s/</option>
+            <option value="praxias">Praxias orofaciales</option>
+            <option value="fonologica">Conciencia fonológica</option>
+            <option value="vocabulario">Vocabulario y semántica</option>
+            <option value="morfosintaxis">Morfosintaxis</option>
+            <option value="fluidez">Tartamudez / Fluidez</option>
+          </select>
+        </div>
+        <button class="btn-gen" onclick="generarFicha()">Generar ficha</button>
+        <button class="btn-otro" onclick="otraFicha()">Otra versión</button>
+      </div>
+      <div class="output" id="out-fichas">
+        <div class="empty-state">
+          <div class="icon">📋</div>
+          <p>Selecciona el área y pulsa<br><strong>Generar ficha</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTIVIDADES -->
+  <div id="panel-actividades" class="panel">
+    <div class="panel-header">
+      <h2>Actividades de Sesión</h2>
+      <p>Actividades rápidas y listas para usar. Cada vez que pulses obtienes una diferente.</p>
+    </div>
+    <div class="layout">
+      <div class="controls">
+        <h3>Tipo de actividad</h3>
+        <div class="field">
+          <label>Categoría</label>
+          <select id="a-tipo">
+            <option value="">— Selecciona —</option>
+            <option value="soplo">Soplo y respiración</option>
+            <option value="praxias">Praxias rápidas</option>
+            <option value="categorias">Categorías semánticas</option>
+            <option value="narracion">Narración e imagen</option>
+            <option value="ritmo">Ritmo y prosodia</option>
+          </select>
+        </div>
+        <button class="btn-gen" onclick="generarActividad()">Generar actividad</button>
+        <button class="btn-otro" onclick="otraActividad()">Otra actividad</button>
+      </div>
+      <div class="output" id="out-actividades">
+        <div class="empty-state">
+          <div class="icon">⚡</div>
+          <p>Selecciona una categoría y pulsa<br><strong>Generar actividad</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TRABALENGUAS -->
+  <div id="panel-trabalenguas" class="panel">
+    <div class="panel-header">
+      <h2>Trabalenguas por Fonema</h2>
+      <p>Colección lista para imprimir y usar en consulta. Progresión de dificultad incluida.</p>
+    </div>
+    <div class="layout">
+      <div class="controls">
+        <h3>Selección</h3>
+        <div class="field">
+          <label>Fonema</label>
+          <select id="t-fonema">
+            <option value="">— Selecciona —</option>
+            <option value="r">/ r / vibrante simple</option>
+            <option value="rr">/ rr / vibrante múltiple</option>
+            <option value="s">/ s / sibilante</option>
+            <option value="l">/ l / lateral</option>
+            <option value="ch">/ ch / africada</option>
+            <option value="dt">/ d / y / t / dentales</option>
+            <option value="pb">/ p / y / b / bilabiales</option>
+          </select>
+        </div>
+        <button class="btn-gen" onclick="mostrarTrabalenguas()">Mostrar trabalenguas</button>
+      </div>
+      <div class="output" id="out-trabalenguas">
+        <div class="empty-state">
+          <div class="icon">🗣️</div>
+          <p>Selecciona un fonema y pulsa<br><strong>Mostrar trabalenguas</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// =====================================================
+// BANCO DE DATOS
+// =====================================================
+
+const CUENTOS = [
+  {
+    fonema: "r", edades: ["3-5","4-6"],
+    titulo: "El ratón Rodrigo",
+    texto: `RODRIGO era un RATÓN muy RISUEÑO que vivía en un RINCÓN de la RIBERA del bosque.
+Cada MAÑANA, RODRIGO salía a RECOGER ROSAS ROJAS para su mamá.
+Un día, junto al RÍO, encontró una RANA que cantaba muy RONCA.
+—¡Qué RUIDO tan RICO! —dijo RODRIGO sorprendido.
+La RANA se llamaba ROSA y tenía una voz muy especial.
+ROSA le enseñó a RODRIGO a RIMAR palabras: RANA RIMA con RAMA.
+Los dos RECORRIERON el bosque todo el día entre RISAS.
+Al atardecer, RODRIGO REGRESÓ a casa con un RAMO de flores.
+—¡Qué día tan RICO! —dijo RODRIGO antes de dormirse.`,
+    preguntas: [
+      "¿Cómo se llama el ratón del cuento?",
+      "¿Qué recogía Rodrigo cada mañana?",
+      "¿A quién encontró junto al río?",
+      "¿Qué le enseñó la rana a Rodrigo?",
+      "¿Con qué volvió Rodrigo a casa?"
+    ],
+    nota: `✓ Trabaja /r/ en posición inicial de palabra y de sílaba.\n✓ Antes de leer: identifica juntos todas las palabras en MAYÚSCULAS.\n✓ Durante la lectura: el logopeda lee, el niño repite las palabras objetivo.\n✓ Después: responde las preguntas. Cuenta cuántas palabras con /r/ encontró.`
+  },
+  {
+    fonema: "rr", edades: ["5-8","4-6"],
+    titulo: "El perro de la sierra",
+    texto: `En lo alto de la SIERRA vivía un PERRO llamado BIRRAS.
+BIRRAS era un PERRO muy RARO: prefería leer que CORRER.
+Cada tarde se sentaba junto al ARROYO a LEER en silencio.
+Cerca vivía un BURRO TERco que se llamaba BURRI.
+BURRI no quería CORRER ni saltar bajo ningún PRETEXTO.
+Un día, un CARRO quedó ATASCADO en el BARRO del camino.
+—¡SOCORRO! —gritó el señor del CARRO—. ¡El BARRO me tiene ENTERRADO!
+BIRRAS dejó su libro y CORRIÓ hasta el ARROYO a buscar una CUERDA.
+BURRI, aunque TERCO, decidió también ARRIMARSE a ayudar.
+Entre el PERRO y el BURRO consiguieron sacar el CARRO del BARRO.
+—¡Qué PAREJA más CURIOSA! —dijo el señor entre CARCAJADAS.`,
+    preguntas: [
+      "¿Dónde vivía Birras?",
+      "¿Qué le gustaba hacer a Birras?",
+      "¿Cómo se llamaba el burro? ¿Cómo era?",
+      "¿Qué pasó con el carro?",
+      "¿Cómo resolvieron el problema el perro y el burro?"
+    ],
+    nota: `✓ Trabaja /rr/ intervocálica (perro, carro, barro, arroyo, corrió).\n✓ Diferencia /r/ simple de /rr/ múltiple: eje del trabajo fonológico.\n✓ Antes de leer: practicar vibración lingual con apoyo (t-r-r, d-r-r).\n✓ Después: buscar en el cuento parejas mínimas (caro/carro, pero/perro).`
+  },
+  {
+    fonema: "s", edades: ["3-5","4-6"],
+    titulo: "La serpiente Sofía",
+    texto: `SOFÍA era una SERPIENTE muy SIMPÁTICA que vivía junto al río SERENA.
+SOFÍA tenía SIETE amigos: un SAPO, una SALAMANDRA y CINCO SALTAMONTES.
+Cada SEMANA SALÍAN juntos a buscar SETAS en el SOTO del bosque.
+Un SÁBADO, SOFÍA encontró una SEMILLA de color PLATEADO.
+—¿SERÁ una SEMILLA MÁGICA? —preguntó SOFÍA con SORPRESA.
+El SAPO SAMUEL dijo: —La SEMBRAREMOS y veremos qué SUCEDE.
+SIETE días después brotó una planta con flores de color ROSA y AMARILLO.
+SOFÍA y SUS amigos SALTARON de alegría.
+—¡ES la planta más SORPRENDENTE del SOTO! —dijeron todos a la vez.`,
+    preguntas: [
+      "¿Cómo se llama la serpiente?",
+      "¿Cuántos amigos tiene Sofía?",
+      "¿Qué encontró Sofía el sábado?",
+      "¿Qué hicieron con la semilla?",
+      "¿Qué pasó después de siete días?"
+    ],
+    nota: `✓ Trabaja /s/ en posición inicial, medial y en grupos consonánticos.\n✓ Invita al niño a contar cuántas palabras con /s/ hay en el cuento.\n✓ Trabaja discriminación auditiva: ¿esta palabra lleva /s/?`
+  },
+  {
+    fonema: "l", edades: ["3-5","4-6"],
+    titulo: "Lola y la luna",
+    texto: `LOLA era una niña que siempre LLEVABA una LINTERNA AMARILLA.
+Por LAS noches, LOLA miraba LA LUNA desde su ventana.
+Una noche, LA LUNA LE habLÓ: —¡HOLA, LOLA! ¿Quieres VOLAR conmigo?
+LOLA se subió a una nube bLANCA y muy bLANDA.
+Desde ALLá arriba vio el mar, LOS LAGOS y LAS LLANURAS.
+—¡Qué LINDA es LA TIERRA! —dijo LOLA emocionada.
+LA LUNA LE regaLÓ una estreLLA de coLOR LILA.
+LOLA LLEGó a casa con LA estreLLA guardada en eL BOLSILLO.
+Desde entonces, cada noche LOLA LLAMA a LA LUNA.`,
+    preguntas: [
+      "¿Qué llevaba siempre Lola?",
+      "¿Qué hacía Lola por las noches?",
+      "¿Qué le propuso la luna?",
+      "¿Qué vio Lola desde arriba?",
+      "¿Qué le regaló la luna?"
+    ],
+    nota: `✓ Trabaja /l/ y /ll/ en distintas posiciones.\n✓ Distinguir /l/ de /ll/ según la variedad dialectal del paciente.\n✓ Actividad extra: buscar objetos de casa cuyo nombre lleve /l/.`
+  },
+  {
+    fonema: "ch", edades: ["4-6","5-8"],
+    titulo: "El chocolate de Chema",
+    texto: `CHEMA era un CHICO muy travieso que vivía en un CHALET amarillo.
+A CHEMA le encantaba el CHOCOLATE: lo tomaba en el desayuno y la MERIENDA.
+Un día llegó al COLEGIO una CHICA nueva. Se llamaba CHIARA.
+CHIARA nunca había probado el CHOCOLATE y tenía mucha CURIOSIDAD.
+—Ven a MERENDAR a mi CASA —le dijo CHEMA muy CONTENTO.
+CHIARA probó el CHOCOLATE y exclamó: —¡Es CHULÍSImo!
+Los dos niños estuvieron CHARLANDO toda la TARDE.
+CHIARA le contó que en su país también hay CHOCOLATE, pero con CHILE.
+—¡Qué raro! —dijo CHEMA entre RISAS—. ¡CHOCOLATE PICANTE!
+Desde ese día, CHEMA y CHIARA son los mejores AMIGOS del COLEGIO.`,
+    preguntas: [
+      "¿Cómo se llama el chico protagonista?",
+      "¿Qué le encantaba a Chema?",
+      "¿Por qué Chiara tenía curiosidad?",
+      "¿De qué charlaron los dos niños?",
+      "¿Qué le pareció raro a Chema?"
+    ],
+    nota: `✓ Trabaja /ch/ africada en distintas posiciones.\n✓ Antes de leer: practicar el gesto articulatorio de /ch/ (lengua arriba, explosión).\n✓ Después: buscar en el cuento todas las palabras con /ch/ y clasificarlas.`
+  },
+  {
+    fonema: "k", edades: ["4-7","3-5"],
+    titulo: "El cocodrilo Coco",
+    texto: `COCO era un COCODRILO muy CURIOSO que vivía en el río CONGO.
+COCO tenía la COSTUMBRE de CONTAR todo lo que veía.
+—¡CUATRO CAIMANES! ¡CINCO CANGREJOS! ¡SEIS CARACOLES! —CANTABA feliz.
+Un día COCO CONOCIÓ a una COLIBRÍ llamada CLARA.
+CLARA COSÍA COJINES de COLORES junto a la CASCADA.
+—¿Por qué COSES tan CERCA del COCODRILO? —le preguntaron.
+—PORQUE COCO es muy CÓMODO COMO COJÍN —respondió CLARA entre RISAS.
+COCO se puso COLORADO. Era la primera vez que alguien le decía eso.
+Desde ENTONCES, COCO y CLARA son los mejores COMPAÑEROS del CONGO.`,
+    preguntas: [
+      "¿Cómo se llama el cocodrilo?",
+      "¿Cuál era la costumbre de Coco?",
+      "¿Qué hacía Clara junto a la cascada?",
+      "¿Por qué cosía Clara cerca del cocodrilo?",
+      "¿Cómo se puso Coco cuando se lo dijeron?"
+    ],
+    nota: `✓ Trabaja /k/ (grafías: c + a/o/u, qu, k) en distintas posiciones.\n✓ Excelente para niños que omiten o sustituyen la oclusiva velar sorda.\n✓ Actividad extra: buscar en el cuento palabras con /k/ y escribirlas con su grafía correcta.`
+  },
+  {
+    fonema: "pb", edades: ["3-5","4-6"],
+    titulo: "Pablo el pato",
+    texto: `PABLO era un PATO que vivía junto a un gran LAGO AZUL.
+PABLO tenía una PELOTA de COLORES y una BICICLETA PEQUEÑA.
+Su mejor amigo era BETO, un BÚHO muy sabio.
+—BUENOS DÍAS, PABLO —decía BETO cada mañana desde su rama.
+PABLO y BETO PASEABAN juntos por la ORILLA del LAGO.
+Un día encontraron un BARCO de PAPEL flotando en el agua.
+—¿DE QUIÉN SERÁ ESTE BARCO? —preguntó PABLO.
+BETO PENSÓ y PENSÓ. Luego dijo: —DEBE de ser de algún PÁJARO VIAJERO.
+PABLO PUSO el BARCO en el agua y sopló PARA que se alejara.
+—BON VOYAGE, BARQUITO! —gritaron los DOS juntos.`,
+    preguntas: [
+      "¿Cómo se llama el pato?",
+      "¿Qué tenía Pablo?",
+      "¿Quién era el mejor amigo de Pablo?",
+      "¿Qué encontraron junto al lago?",
+      "¿Qué hicieron con el barco de papel?"
+    ],
+    nota: `✓ Trabaja /p/ y /b/ bilabiales, diferenciando sorda y sonora.\n✓ Útil en sustituciones /p/↔/b/ o en omisiones de oclusivas bilabiales.\n✓ Actividad: el niño pone la mano en los labios y siente la diferencia entre /p/ (sin voz) y /b/ (con voz).`
+  },
+  {
+    fonema: "vocab", edades: ["4-6","3-5","5-8"],
+    titulo: "Un día en la granja",
+    texto: `La GRANJA de la abuela María está llena de vida.
+Por la mañana CANTAN los GALLOS, CACAREA la GALLINA y BALA la OVEJA.
+En el establo hay una VACA, dos CABALLOS y tres CERDOS rosados.
+La VACA da LECHE, las GALLINAS ponen HUEVOS y las ABEJAS hacen MIEL.
+El perro GUARDIÁN se llama REX y cuida de todos los animales.
+A mediodía, la abuela recoge TOMATES, LECHUGAS y ZANAHORIAS del HUERTO.
+Los POLLOS corren por el PATIO y los PATOS nadan en el ESTANQUE.
+Al atardecer, cada animal entra a su SITIO a DORMIR.
+El CABALLO a la CUADRA, las GALLINAS al GALLINERO y los CERDOS a la POCILGA.
+La abuela dice: —¡Sin TRABAJO no hay GRANJA que funcione!`,
+    preguntas: [
+      "¿Qué animales hay en el establo?",
+      "¿Qué da la vaca? ¿Y las gallinas? ¿Y las abejas?",
+      "¿Qué recoge la abuela del huerto?",
+      "¿Dónde duerme el caballo? ¿Y las gallinas?",
+      "¿Qué frase dice la abuela al final?"
+    ],
+    nota: `✓ Trabaja vocabulario semántico: animales de granja, productos, lugares.\n✓ Ideal para categorización, nombrado y comprensión.\n✓ Actividad: el niño dibuja un animal del cuento y lo describe con 3 características.\n✓ Extensión: clasificar los animales del cuento (mamíferos / aves / insectos).`
+  }
+];
+
+const FICHAS = {
+  "r-basico": {
+    titulo: "Dislalia funcional · Fonema /r/ · Nivel Básico",
+    nivel: "Básico",
+    objetivo: "Conseguir la producción correcta del fonema /r/ vibrante simple en posición inicial, intervocálica y final de sílaba. Diferenciación auditiva /r/ vs /l/.",
+    ejercicios: [
+      {
+        titulo: "Soplo vibratorio preparatorio",
+        instrucciones: "Antes de articular /r/ necesitamos conseguir la vibración lingual. Apoya la punta de la lengua detrás de los incisivos superiores y sopla con fuerza.",
+        contenido: "1. Intenta que la lengua vibre: rrrrr (5 seg sostenido)\n2. Con apoyo del logopeda: t-r-r-r / d-r-r-r\n3. Prueba: trr · drr · prr · brr\n4. Repite 5 veces cada secuencia",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Sílabas directas con /r/",
+        instrucciones: "Repite cada serie aumentando la velocidad progresivamente. El logopeda marca el ritmo con palmadas.",
+        contenido: "ra · re · ri · ro · ru\nRA-RA · RE-RE · RI-RI · RO-RO · RU-RU\nra-re · ri-ro · ru-ra · re-ri · ro-ru\nar · er · ir · or · ur",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Palabras con /r/ en posición inicial",
+        instrucciones: "Lee o repite en voz alta cada palabra. El logopeda puede señalar con lápiz mientras el paciente articula.",
+        contenido: "rata · roca · ropa · rosa · rueda\nrisa · río · rama · rana · rey\nrabo · remo · rico · rulo · rima",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Palabras con /r/ intervocálica",
+        instrucciones: "Pronuncia despacio acentuando la /r/ entre vocales. Exagera ligeramente la vibración.",
+        contenido: "caro · pero · loro · cara · faro\nmira · pera · toro · cera · para\nhora · muro · cura · foro · caro",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Discriminación auditiva /r/ vs /l/",
+        instrucciones: "El logopeda dice una palabra. El paciente señala la columna: ¿lleva /r/ o /l/?",
+        contenido: "roca / loca · rato / lato · rama / lama\ncaro / calo · poro / polo · faro / falo\ntoro / tolo · rima / lima · roca / loca",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Frases cortas con /r/",
+        instrucciones: "Lee cada frase en voz alta de forma natural. Si hay error, repite solo esa frase 3 veces.",
+        contenido: "La rata corre.\nEl loro habla.\nMira la rosa.\nLa pera es cara.\nRío arriba hay una gran roca.\nRamón tiene un ramo rojo.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Mínimos pares /r/ simple vs /rr/ múltiple",
+        instrucciones: "Lee cada par, explica la diferencia y señala cuál tiene /r/ y cuál /rr/.",
+        contenido: "caro / carro · pero / perro\nmiro / morro · cero / cerro\npera / perra · ahora / ahorra\npara / parra · foro / forro",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Cuento corto para articulación",
+        instrucciones: "Lee el texto en voz alta. Marca con lápiz cada /r/ antes de empezar.",
+        contenido: "Rosa tiene un loro muy raro. El loro se llama Rodrigo.\nRodrigo repite todo lo que oye. Un día dijo:\n«¡Rodrigo quiere una pera!»\nRosa le dio su pera favorita.\nAhora Rodrigo y Rosa son amigos para siempre.",
+        nivel: "Básico"
+      }
+    ],
+    criterios: "Producción correcta de /r/ en posición inicial e intervocálica en el 70% de los intentos. Discriminación auditiva /r/ vs /l/ con 80% de acierto.",
+    tarea: "Cada día busca en casa 5 objetos cuyo nombre tenga /r/ y díselos a un familiar en voz alta."
+  },
+
+  "r-avanzado": {
+    titulo: "Dislalia funcional · Fonema /r/ · Grupos consonánticos",
+    nivel: "Avanzado",
+    objetivo: "Producción correcta de /r/ en grupos consonánticos (br, pr, tr, dr, cr, gr, fr) y en posición trabada (final de sílaba).",
+    ejercicios: [
+      {
+        titulo: "Sílabas con grupos consonánticos",
+        instrucciones: "Practica cada grupo muy despacio primero, luego a velocidad normal. El logopeda modela.",
+        contenido: "bra-bre-bri-bro-bru\npra-pre-pri-pro-pru\ntra-tre-tri-tro-tru\ndra-dre-dri-dro-dru\ncra-cre-cri-cro-cru\nfra-fre-fri-fro-fru\ngra-gre-gri-gro-gru",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Palabras con br- y pr-",
+        instrucciones: "Repite 3 veces cada palabra. Primero en cadena lenta, luego a ritmo normal.",
+        contenido: "brazo · bruma · brillo · brote · bravo\npríncipe · prado · pradera · precio · primo\nprisa · broma · práctica · problema · brecha",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Palabras con tr- y dr-",
+        instrucciones: "Lee de izquierda a derecha, progresando en velocidad.",
+        contenido: "tren · trigo · truco · traje · trenza\ntráfico · tres · tropa · triste · trozo\ndrama · dragón · drástico · drenar · dromedario",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Palabras con cr-, gr- y fr-",
+        instrucciones: "Pronuncia con énfasis en el grupo consonántico.",
+        contenido: "crema · cruel · crecer · cráter · cruce\ngranja · grande · gripe · grillo · graso\nfresa · frío · frito · frente · franco",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "/r/ en posición trabada (final de sílaba)",
+        instrucciones: "Pronuncia la /r/ implosiva sin exagerarla. Escucha el modelo del logopeda.",
+        contenido: "arco · barco · carta · tarde · largo\nmartes · zarpa · cárcel · pardo · árbol\npartido · armario · fuerza · dormir · partir",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Frases con grupos consonánticos",
+        instrucciones: "Lee cada frase prestando especial atención a la articulación de los grupos.",
+        contenido: "El tren corre por el prado.\nLos tres dragones vuelan sobre el árbol.\nFran tiene frío en las frías mañanas de invierno.\nEl príncipe trajo trigo fresco del campo.\nLa princesa cruza el gran puente de piedra.",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Trabalenguas con grupos consonánticos",
+        instrucciones: "Primero despacio (×1), luego normal (×1), luego rápido (×1). Sin errores antes de pasar al siguiente ritmo.",
+        contenido: "Tres tristes tigres tragan trigo en un trigal.\n---\nPrado de brezo, brezo del prado,\n¿de qué brecitas está el prado brezado?\n---\nBruno el burro brama bravo bajo el brezo.",
+        nivel: "Avanzado"
+      },
+      {
+        titulo: "Lectura expresiva con grupos",
+        instrucciones: "Leer el texto completo con expresividad, cuidando todos los grupos consonánticos.",
+        contenido: "En primavera, el prado verde brilla bajo el sol.\nLos tres hermanos corren entre los árboles frutales.\nEl árbol más grande da fresas y grosellas frescas.\n—¡Qué rico! —gritan los tres a la vez—.\n¡Gracias, árbol precioso!\nDespués trepan por el tronco gris y observan el horizonte.",
+        nivel: "Avanzado"
+      }
+    ],
+    criterios: "Grupos consonánticos correctos en el 70% de intentos en lectura. Producción espontánea de grupos br/pr/tr en frases sencillas.",
+    tarea: "Lee en voz alta 5 minutos cada día, buscando en el texto palabras con grupos consonánticos que contengan /r/."
+  },
+
+  "s": {
+    titulo: "Dislalia funcional · Fonema /s/",
+    nivel: "Básico–Medio",
+    objetivo: "Conseguir la articulación correcta del fonema /s/ en todas las posiciones. Eliminar el ceceo o seseo si está presente como objetivo secundario.",
+    ejercicios: [
+      {
+        titulo: "Posición correcta de la lengua",
+        instrucciones: "Explique y practique ante el espejo la posición correcta para /s/.",
+        contenido: "1. Punta de la lengua detrás de los incisivos INFERIORES\n2. El dorso de la lengua sube ligeramente hacia el paladar\n3. El aire pasa por el centro, formando un canal\n4. Practica: ssss sostenida (5 sg) × 5 veces\n5. Alterna: ssss / pausa / ssss / pausa",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Sílabas directas con /s/",
+        instrucciones: "Repite con producción lenta y clara. El logopeda pone la mano ante la boca para sentir el soplo.",
+        contenido: "sa · se · si · so · su\nSA-SA-SA · SE-SE-SE · SI-SI-SI\nsa-se-si · so-su-sa · se-si-so-su",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Palabras con /s/ inicial",
+        instrucciones: "Lee o repite en voz alta. Marca con lápiz cada /s/ al pronunciarla.",
+        contenido: "sala · silla · sol · suma · sopa\nsuelo · salto · sierra · sirena · sueño\nsapo · sobre · suave · sábado · semana",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Palabras con /s/ intervocálica y final",
+        instrucciones: "Pronuncia despacio, diferenciando /s/ de /z/ si es necesario.",
+        contenido: "casa · piso · mesa · uso · oso\nbeso · rosa · brazo · nariz · paz\nluces · voces · peces · raíces · cruces",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Frases cortas con /s/",
+        instrucciones: "Lee cada frase de forma natural. Repite la que presente dificultad 3 veces.",
+        contenido: "Silvia sube los escalones.\nEl sapo vive en el suelo.\nSofía tiene una silla nueva.\nEl sol sale cada mañana.\nSigo subiendo la sierra soleada.\nSus seis amigos son sabios.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Discriminación /s/ vs /z/ (si ceceo)",
+        instrucciones: "El logopeda produce cada sonido. El paciente identifica: ¿es /s/ (sorda) o /z/ (sonora con vibración)?",
+        contenido: "sopa vs zorra · cielo vs celo\nsuma vs zapato · cesta vs seta\ncisne vs cinco · saber vs saber\n→ Pon la mano en la garganta: /z/ vibra, /s/ no.",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Trabalenguas con /s/",
+        instrucciones: "Primero despacio (×1), luego a velocidad normal (×1), luego rápido (×1).",
+        contenido: "Seis ciegos serenos seguían a Sebastián.\n---\nSusana sube sola a su casa todos los sábados.\n---\nLa sábana santa está en la santa casita.",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Texto para leer en voz alta",
+        instrucciones: "Leer con atención a la /s/. Después, contar cuántas /s/ hay en el texto.",
+        contenido: "Susi es una serpiente muy simpática.\nVive en el soto con sus siete amigas.\nCada sábado, Susi sale a buscar setas sabrosas.\nSus amigas la esperan sentadas en la sombra,\nsaboreando su merienda especial de semillas.",
+        nivel: "Medio"
+      }
+    ],
+    criterios: "/s/ correcta en el 75% de intentos en posición inicial y medial. Discriminación auditiva /s/ vs /z/ en el 85% de casos.",
+    tarea: "Busca 5 palabras con /s/ en un cuento o revista y léelas en voz alta 3 veces cada una ante un familiar."
+  },
+
+  "praxias": {
+    titulo: "Praxias Orofaciales · Programa General",
+    nivel: "Adaptable",
+    objetivo: "Mejorar la movilidad, fuerza y coordinación de los órganos fonoarticulatorios: labios, lengua, mandíbula, mejillas y velo del paladar.",
+    ejercicios: [
+      {
+        titulo: "Calentamiento labial",
+        instrucciones: "Realizar ante el espejo. Lento y controlado.",
+        contenido: "1. Sonrisa amplia (sin dientes) → morritos: ×10\n2. Labios juntos y separados: ×10\n3. Besos al espejo: ×8\n4. Vibración labial (motorboat): 3 seg × 5\n5. Sostener un lápiz entre labio superior e inferior: 10 sg × 5",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Movilidad lingual básica",
+        instrucciones: "Despacio, con control. El logopeda puede guiar con un depresor si hace falta.",
+        contenido: "1. Sacar / meter lengua: ×10\n2. Lengua arriba (labio superior) / abajo (labio inferior): ×8\n3. Lengua derecha / izquierda (tocar comisuras): ×10\n4. Rotaciones lentas alrededor de los labios: ×5 cada sentido\n5. Lengua en punta → plana → en punta: ×8",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Limpiar los dientes",
+        instrucciones: "Como si la lengua fuera un cepillo de dientes. Lento y completo.",
+        contenido: "1. Limpia los dientes superiores por FUERA (izq → der): ×5\n2. Limpia los dientes superiores por DENTRO: ×5\n3. Repite con dientes inferiores por fuera: ×5\n4. Repite con dientes inferiores por dentro: ×5\n5. Pasa la lengua por el paladar de delante hacia atrás: ×5",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Ejercicios de mejillas",
+        instrucciones: "Controlar la respiración nasal durante los ejercicios.",
+        contenido: "1. Hinchar las dos mejillas y aguantar 5 sg: ×8\n2. Pasar el aire de mejilla derecha a izquierda: ×10\n3. Succionar las mejillas hacia dentro y aguantar 3 sg: ×8\n4. Golpear mejillas llenas de aire con las palmas: ×5\n5. Resistencia: empujar con la lengua desde dentro mientras el dedo opone resistencia desde fuera: ×5 cada lado",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Mandíbula y apertura oral",
+        instrucciones: "Movimientos lentos y sin forzar. Si hay dolor, reducir amplitud.",
+        contenido: "1. Abrir / cerrar la boca lentamente: ×10\n2. Mover la mandíbula de lado a lado: ×8\n3. Masticación exagerada (chicle imaginario): ×15 de cada lado\n4. Apertura máxima con la lengua plana en el suelo: aguantar 3 sg × 5\n5. Bosteza exageradamente: ×5",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Soplo dirigido",
+        instrucciones: "El soplo debe ser controlado y sostenido, no explosivo.",
+        contenido: "1. Sopla una vela a 30 cm: inclinala sin apagarla × 5\n2. Sopla burbujas en un vaso con pajita: 5 soplidos × 3 series\n3. Sopla un papel hacia arriba (contra la nariz): mantén 3 sg × 5\n4. Alterna: soplo fuerte / soplo suave / soplo suave × 6\n5. Progresión: pajita gruesa → pajita fina → sin pajita",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Velo del paladar",
+        instrucciones: "Ejercicios específicos para elevar el velo y mejorar el cierre velofaríngeo.",
+        contenido: "1. Bosteza exageradamente sintiendo el paladar blando elevarse: ×5\n2. Di 'a' sostenida 5 sg sintiendo la elevación del velo: ×5\n3. Gárgaras suaves con agua: 3 intentos de 5 sg\n4. Alterna: 'a' / 'ng' / 'a' / 'ng': ×8\n5. Intenta decir 'ka-ka-ka-ka' rápido sin mover la mandíbula: ×3",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Coordinación fonorrespiratoria",
+        instrucciones: "Integra respiración y fonación en secuencias coordinadas.",
+        contenido: "1. Inspira por la nariz (3 sg) → exhala diciendo 'a' (5 sg): ×5\n2. Inspira → di 'a-e-i-o-u' seguidas en una sola espiración: ×5\n3. Inspira → cuenta en voz alta hasta donde puedas: ×3\n4. Inspiración costodiafragmática: mano en barriga / mano en pecho (solo sube la barriga): ×10\n5. Habla con frase larga en una sola espiración: 'El gato come en casa de mi abuela': ×5",
+        nivel: "Medio"
+      }
+    ],
+    criterios: "Realización correcta de cada praxia con control visual durante 2 semanas. Generalización a la articulación espontánea.",
+    tarea: "Practica 5 minutos cada mañana ante el espejo: sonrisa/morritos (×10), lengua arriba/abajo (×8), mejillas hinchadas (×8)."
+  },
+
+  "fonologica": {
+    titulo: "Conciencia Fonológica · Programa Inicial",
+    nivel: "Básico",
+    objetivo: "Desarrollar la conciencia de los sonidos del habla: sílabas, rimas y fonemas iniciales. Nivel inicial para 4-6 años.",
+    ejercicios: [
+      {
+        titulo: "Conteo de sílabas con palmadas",
+        instrucciones: "El logopeda dice la palabra. El paciente da una palmada por cada sílaba.",
+        contenido: "Bisílabas: mesa · casa · gato · libro · pelo\nTrisílabas: camisa · pelota · maripo-sa\nPolisílabas: mariposa · chocola-te · ciempiés\n→ Ahora el paciente dice la palabra y los dos palmean juntos.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Identificar la sílaba inicial",
+        instrucciones: "¿Con qué sonido empieza esta palabra? El logopeda modela la primera respuesta.",
+        contenido: "sol → /so/ · mesa → /me/ · pelo → /pe/\ncasa → /ca/ · libro → /li/ · toro → /to/\n→ Ahora: dime 3 palabras que empiecen con /ca/\n→ Dime 3 palabras que empiecen con /pe/",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Rimas",
+        instrucciones: "Identifica cuáles palabras riman. Después inventa tú una que rime.",
+        contenido: "gato / pato / rato ✓ · sol / col / mol ✓ · casa / masa / tasa ✓\npero / cero · luna / una · tren / bien\n→ Dime una palabra que rime con: MESA / BOTA / SILLA",
+        nivel: "Básico"
+      },
+      {
+        titulo: "¿Cuál no rima?",
+        instrucciones: "De cada grupo de 3 palabras, el paciente identifica la que no rima y explica por qué.",
+        contenido: "toro / coro / mesa → mesa no rima\npelo / cielo / gato → gato no rima\nsol / col / pan → pan no rima\ncasa / masa / luna → luna no rima\nflor / amor / pez → pez no rima",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Segmentación silábica",
+        instrucciones: "El logopeda dice la palabra segmentada (ej: ma-sa). El paciente une los trozos y dice la palabra completa.",
+        contenido: "ma-sa → masa · pe-lo → pelo · ga-to → gato\nco-mi-da → comida · ma-ri-po-sa → mariposa\ncho-co-la-te → chocolate · pi-ra-ta → pirata\n→ Ahora el logopeda dice la palabra y el paciente la segmenta.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Fonema inicial",
+        instrucciones: "¿Con qué SONIDO (no letra) empieza cada palabra? El logopeda modela.",
+        contenido: "sol → /s/ · mesa → /m/ · gato → /g/\npelo → /p/ · faro → /f/ · luna → /l/\n→ Agrupa las palabras que empiezan con el mismo sonido:\nsol / silla / mesa / sapo / mariposa / sirena",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Inversión de sílabas (bisílabas)",
+        instrucciones: "Di la palabra al revés, sílaba a sílaba. Ejemplo: mesa → sa-me.",
+        contenido: "pelo → lo-pe · gato → to-ga\ncasa → sa-ca · toro → ro-to\nmesa → sa-me · luna → na-lu\n→ ¿Qué palabra sale? lo-co / ta-ma / sa-ro",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Juego de detectives fonológicos",
+        instrucciones: "El logopeda da pistas fonológicas. El paciente adivina la palabra.",
+        contenido: "Tiene 2 sílabas, empieza por /s/ y es donde nos sentamos → SILLA\nTiene 3 sílabas, empieza por /m/ y nos da luz → MARIPOSA (no) → MECHERO\nTiene 4 sílabas, empieza por /ch/ y es dulce → CHOCOLATE\nRima con 'pato' y nada en el río → GATO (no) → PATO\n→ Ahora el paciente inventa una pista para que la adivine el logopeda.",
+        nivel: "Medio"
+      }
+    ],
+    criterios: "Segmentación silábica correcta en el 85% de palabras bisílabas y trisílabas. Identificación del fonema inicial en el 75% de palabras propuestas.",
+    tarea: "En casa, elige 3 objetos del salón y cuenta sus sílabas dando palmadas. Díselo al logopeda en la próxima sesión."
+  },
+
+  "vocabulario": {
+    titulo: "Vocabulario y Semántica · Programa General",
+    nivel: "Adaptable",
+    objetivo: "Ampliar el léxico activo y pasivo. Trabajar categorías semánticas, campos semánticos, definiciones y relaciones entre palabras.",
+    ejercicios: [
+      {
+        titulo: "Categorías semánticas básicas",
+        instrucciones: "El logopeda presenta cada categoría. El paciente nombra elementos en 30 segundos.",
+        contenido: "ANIMALES: domésticos / salvajes / de granja / marinos\nALIMENTOS: frutas / verduras / carnes / lácteos\nROPA: de verano / de invierno / de deporte\nMEDIOS DE TRANSPORTE: por tierra / por aire / por agua\n→ Puntúa: 1-3 palabras (inicio) / 4-6 (medio) / 7+ (avanzado)",
+        nivel: "Básico"
+      },
+      {
+        titulo: "¿Para qué sirve?",
+        instrucciones: "El logopeda nombra un objeto. El paciente explica su función y características.",
+        contenido: "tijeras → para cortar · silla → para sentarse\nnevera → para guardar comida fría · paraguas → para no mojarse\ncepillo → para peinar · llave → para abrir y cerrar\n→ Dar: NOMBRE + CATEGORÍA + FUNCIÓN + UNA CARACTERÍSTICA",
+        nivel: "Básico"
+      },
+      {
+        titulo: "¿Cuál no pertenece?",
+        instrucciones: "De cada grupo, el paciente identifica el intruso y explica por qué.",
+        contenido: "manzana / pera / zapato / naranja → zapato (no es fruta)\nmesa / silla / cama / gato → gato (no es mueble)\ntren / coche / árbol / moto → árbol (no es transporte)\nrojo / azul / suave / verde → suave (no es color)\npiano / guitarra / flauta / libro → libro (no es instrumento)",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Asociaciones semánticas",
+        instrucciones: "El logopeda dice una palabra. El paciente dice la primera que le viene a la mente y explica la relación.",
+        contenido: "playa → arena / sol / verano → 'porque en la playa hay arena'\nvaca → leche / granja / cuernos\nnoche → luna / oscuridad / dormir\nlibro → leer / biblioteca / páginas\nfuego → calor / peligro / chimenea\n→ Después: ¿qué palabra va con FRÍO? ¿con RÁPIDO?",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Definir con mis palabras",
+        instrucciones: "El paciente define la palabra sin decirla (como el juego de las tabú). Debe incluir: categoría, función, aspecto.",
+        contenido: "MARIPOSA: insecto, vuela, tiene alas de colores\nTELÉFONO: objeto, sirve para llamar, es rectangular\nHELADO: alimento, frío, dulce, se come en verano\nMONTAÑA: parte de la naturaleza, muy alta, tiene nieve arriba\nMÉDICO: persona, trabaja en hospital, cura enfermedades",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Sinónimos y antónimos",
+        instrucciones: "El logopeda dice una palabra. El paciente busca un sinónimo Y un antónimo.",
+        contenido: "feliz → contento / triste\ngrande → enorme / pequeño\nrápido → veloz / lento\ncaliente → ardiente / frío\noscuro → tenebroso / claro\n→ Ahora el paciente propone palabras y el logopeda responde",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Campos semánticos",
+        instrucciones: "Dado un tema, nombrar todo lo relacionado. El logopeda ayuda si hay bloqueo.",
+        contenido: "COCINA: ollas, fogones, recetas, cocinero, restaurante...\nPLAYA: arena, olas, sombrilla, bañador, peces, mareas...\nCOLEGIO: clase, profesor, cuaderno, recreo, compañeros...\n→ El paciente elige un tema y el logopeda aporta palabras del campo",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Adivina la palabra",
+        instrucciones: "El logopeda da 3 pistas progresivas. El paciente adivina cuanto antes pueda.",
+        contenido: "Pista 1: Es un animal. Pista 2: Vive en el mar. Pista 3: Tiene aletas → PEZ\nPista 1: Es un lugar. Pista 2: Hay libros. Pista 3: Puedes llevarte los libros → BIBLIOTECA\nPista 1: Es un objeto. Pista 2: Está en la cocina. Pista 3: Sirve para hacer zumo → LICUADORA\n→ Ahora el paciente da pistas y el logopeda adivina",
+        nivel: "Avanzado"
+      }
+    ],
+    criterios: "Nominación correcta en el 80% de palabras de categorías básicas. Definición funcional de al menos 5 objetos cotidianos. Comprensión de relaciones semánticas (sinónimos/antónimos).",
+    tarea: "Cada día en casa: mira 3 objetos de la cocina y explica para qué sirven en voz alta."
+  },
+
+  "morfosintaxis": {
+    titulo: "Morfosintaxis · Programa General",
+    nivel: "Medio",
+    objetivo: "Trabajar la comprensión y producción de estructuras morfosintácticas: concordancia, tiempos verbales, uso de preposiciones y construcción de frases.",
+    ejercicios: [
+      {
+        titulo: "Concordancia nombre-adjetivo",
+        instrucciones: "Completa con el adjetivo correcto (singular/plural, masculino/femenino).",
+        contenido: "El gato es _____ (negro / negra / negros). → negro\nLas casas son _____ (grande / grandes). → grandes\nEl perro _____ ladra (pequeño / pequeña). → pequeño\nLas niñas son _____ (contento / contentas). → contentas\n→ Inventar 5 frases con adjetivos correctos",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Tiempos verbales: presente",
+        instrucciones: "Completa con el verbo en presente. El logopeda modela la primera.",
+        contenido: "Yo _____ (comer) → como · Ella _____ (jugar) → juega\nNosotros _____ (cantar) → cantamos · Ellos _____ (correr) → corren\nTú _____ (dormir) → duermes · Él _____ (saltar) → salta\n→ Di 3 cosas que haces cada día usando el presente",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Tiempos verbales: pasado y futuro",
+        instrucciones: "Transforma la frase al tiempo indicado.",
+        contenido: "El niño corre → (pasado) El niño corrió\nElla canta → (futuro) Ella cantará\nComemos pizza → (pasado) Comimos pizza\nEl perro ladra → (futuro) El perro ladrará\n→ Cuenta qué hiciste ayer usando 5 verbos en pasado",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Preposiciones",
+        instrucciones: "Observa la imagen o descripción y usa la preposición correcta.",
+        contenido: "El gato está _____ la caja (dentro de / encima de / debajo de)\nEl libro está _____ la mesa (sobre / debajo de / junto a)\nVoy _____ el parque (a / de / en)\nVengo _____ el colegio (de / a / en)\n→ Describe dónde están 5 objetos de la consulta usando preposiciones",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Ampliación de frases",
+        instrucciones: "El logopeda dice una frase corta. El paciente la amplía añadiendo información.",
+        contenido: "El perro ladra → El perro grande ladra en el jardín por las noches.\nNiña come → La niña pequeña come una manzana roja en la cocina.\nCoche va → El coche rojo va muy rápido por la autopista.\n→ Ahora el paciente empieza frases cortas y el logopeda las amplía",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Comprensión de frases complejas",
+        instrucciones: "El logopeda lee la frase. El paciente responde las preguntas señalando o explicando.",
+        contenido: "«El perro que es de María persiguió al gato que estaba en el tejado.»\n→ ¿De quién es el perro? ¿Qué persiguió? ¿Dónde estaba el gato?\n«Antes de comer, los niños se lavaron las manos.»\n→ ¿Qué hicieron primero? ¿Qué hicieron después?",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Conectores y coordinación",
+        instrucciones: "Une las dos frases usando el conector adecuado.",
+        contenido: "Tengo hambre. Quiero comer. → Tengo hambre PORQUE quiero comer.\nFue al parque. Llovió. → Fue al parque PERO llovió.\nEstudió mucho. Aprobó. → Estudió mucho Y aprobó.\nNO llueve. Salgo. → Si no llueve, salgo.\n→ Inventa 3 frases unidas con: pero / porque / y",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Narración con estructura",
+        instrucciones: "A partir de 3 imágenes (o 3 palabras), construir una historia con inicio, nudo y desenlace.",
+        contenido: "Palabras: NIÑO · PERRO · PARQUE\n→ Inicio: ¿quién? ¿dónde? ¿cuándo?\n→ Nudo: ¿qué pasó?\n→ Desenlace: ¿cómo terminó?\nEl logopeda apunta los conectores que usa: primero / luego / después / finalmente / de repente",
+        nivel: "Avanzado"
+      }
+    ],
+    criterios: "Concordancia nombre-adjetivo correcta en 80% de casos. Uso espontáneo de al menos 3 tiempos verbales distintos en narración. Comprensión de frases con más de un verbo.",
+    tarea: "Cuenta en voz alta a alguien de casa qué hiciste hoy, usando al menos 5 frases completas con sujeto, verbo y complemento."
+  },
+
+  "fluidez": {
+    titulo: "Tartamudez y Fluidez del Habla · Técnicas Básicas",
+    nivel: "Adaptable",
+    objetivo: "Reducir la tensión y los bloqueos en el habla. Trabajar habla fluida con técnicas de velocidad, arranque suave y control respiratorio.",
+    ejercicios: [
+      {
+        titulo: "Respiración diafragmática",
+        instrucciones: "Antes de hablar, siempre regulamos la respiración. Practícalo sin hablar primero.",
+        contenido: "1. Siéntate cómodo, mano en el vientre\n2. Inspira lentamente por la nariz (cuenta 4): el vientre sube\n3. Aguanta 2 segundos\n4. Exhala por la boca lentamente (cuenta 6): el vientre baja\n5. Repite 5 veces sin hablar\n6. Ahora di 'hola' en la exhalación, sin esfuerzo",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Habla en voz muy lenta",
+        instrucciones: "Hablar mucho más despacio de lo normal. El logopeda modela. Sentir cómo la tensión disminuye.",
+        contenido: "Lee estas frases MUY DESPACIO (1 palabra cada 2 segundos):\nHoy · hace · un · día · muy · bonito.\nMi · nombre · es · _____ · y · tengo · _____ · años.\nMe · gusta · mucho · ir · al · parque · con · mis · amigos.\n→ Ahora acelera gradualmente: muy lento → lento → normal",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Arranque suave (soft onset)",
+        instrucciones: "Iniciar cada palabra con una conexión suave entre la respiración y la voz, sin explosiones ni bloqueos.",
+        contenido: "Practica con vocales: aaa (suave) · eee · iii · ooo · uuu\nAhora palabras que empiezan por vocal:\nabrigo (suave) · amigo · escuela · isla · oso\nAhora palabras que empiezan por consonante:\nbuen día · casa · fácil · gracias · hola\n→ La clave: NO coger impulso antes. Empezar directamente suave.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Contacto articulatorio suave",
+        instrucciones: "Articular con los labios y lengua tocando suavemente, sin apretar. El esfuerzo aumenta las repeticiones.",
+        contenido: "Siente la diferencia:\nDuro: P-P-PELOTA (apretando mucho)\nSuave: p...elota (contacto ligero)\nPractica suave: papa · tata · kaka · mama · fafa\nAhora frases: Papá pasa por aquí. / Toma tu taza de té.",
+        nivel: "Básico"
+      },
+      {
+        titulo: "Prolongación de sonidos",
+        instrucciones: "Alargar los sonidos del habla. Suena artificial pero reduce la tensión y los bloqueos.",
+        contenido: "Practica la prolongación de fonemas iniciales:\nMmmi casa / Sssoy / Mmme llamo / Lllllucy\nAhora frases completas con prolongación:\nMmme guuusta muuucho eeesta actividad.\nHooy es uun día de soool y caaalor.\n→ Progresión: prolongación exagerada → normal",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Control de la velocidad: semáforo",
+        instrucciones: "El logopeda hace de semáforo con colores o señas. El paciente adapta su velocidad.",
+        contenido: "🔴 ROJO: habla MUY DESPACIO\n🟡 AMARILLO: habla DESPACIO\n🟢 VERDE: habla A TU RITMO NORMAL\n→ El paciente lee en voz alta y el logopeda va cambiando los colores\n→ Texto: 'Hoy fui al mercado y compré manzanas, pan y leche para toda la semana.'",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Cancelación tras bloqueo",
+        instrucciones: "Si hay un bloqueo o repetición, no esconderlo: parar, respirar, reiniciar suave. Sin vergüenza.",
+        contenido: "Proceso cuando ocurra un bloqueo:\n1. Para completamente\n2. Respira una vez tranquilo\n3. Vuelve a empezar la palabra/frase en suave\n4. Sin prisa, sin presión\n→ Practica en voz alta: simulamos juntos un bloqueo y lo resolvemos\n→ El logopeda modela primero el proceso completo",
+        nivel: "Medio"
+      },
+      {
+        titulo: "Conversación controlada",
+        instrucciones: "Diálogo libre con el logopeda aplicando todas las técnicas. El logopeda da feedback positivo.",
+        contenido: "Temas para conversar:\n1. Cuéntame qué hiciste ayer por la tarde.\n2. Describe tu lugar favorito del mundo.\n3. Explícame cómo se hace tu comida favorita.\n→ El paciente aplica: respiración previa + arranque suave + velocidad controlada\n→ El logopeda apunta momentos de fluidez, no de bloqueo",
+        nivel: "Avanzado"
+      }
+    ],
+    criterios: "Reducción del 30% en frecuencia de bloqueos en lectura en voz alta. Uso espontáneo de al menos 2 técnicas (respiración + arranque suave) en conversación semiestructurada.",
+    tarea: "Cada mañana: 3 minutos de respiración diafragmática. Cada tarde: lee en voz alta 1 párrafo de un libro muy despacio, aplicando arranque suave."
+  }
+};
+
+const ACTIVIDADES = {
+  soplo: [
+    {
+      titulo: "La vela valiente",
+      objetivo: "Control del soplo: intensidad y dirección",
+      pasos: [
+        "Coloca una vela encendida a 30 cm de distancia.",
+        "Sopla suavemente: la llama debe inclinarse pero NO apagarse.",
+        "Aguanta el soplo 3 segundos intentando mantener la llama inclinada.",
+        "Progresión: 30 cm → 50 cm → 1 metro.",
+        "Variante sin vela: coloca un papel tisú colgando de una cuerda."
+      ],
+      variaciones: "Si es difícil: empieza a 10 cm. Si es fácil: aleja más o añade un obstáculo (cartón) entre los labios y la vela."
+    },
+    {
+      titulo: "El barco de papel",
+      objetivo: "Soplo sostenido y dirigido",
+      pasos: [
+        "Dobla un barco de papel y colócalo en una palangana con agua.",
+        "Sopla desde un extremo para moverlo hasta el otro lado.",
+        "Intenta ir de A a B sin tocar los bordes.",
+        "Cronometra: ¿cuánto tardas en cruzar?",
+        "Competición: dos barcos, dos sopladores."
+      ],
+      variaciones: "Para más dificultad: añade 'obstáculos' (tapones de corcho) que el barco debe esquivar."
+    },
+    {
+      titulo: "Burbujas de colores",
+      objetivo: "Control respiratorio, espiración lenta y sostenida",
+      pasos: [
+        "Prepara un vaso con agua y jabón y una pajita.",
+        "Inspira por la nariz, luego sopla suave y continuo por la pajita.",
+        "Objetivo: burbujas pequeñas (soplo fino) vs burbujas grandes (soplo fuerte).",
+        "3 series de 5 soplidos, descanso entre series.",
+        "Progresión: pajita normal → pajita muy fina → sin pajita (soplo en frío)."
+      ],
+      variaciones: "Añade colorante alimentario al agua para que las burbujas sean de colores. Más motivador."
+    },
+    {
+      titulo: "El molino y el viento",
+      objetivo: "Alternancia soplo fuerte / soplo suave",
+      pasos: [
+        "Prepara un molinillo de papel o un papel tisú.",
+        "Soplo FUERTE: el molino gira rápido (o el papel vuela).",
+        "Soplo SUAVE: el molino gira despacio (o el papel oscila levemente).",
+        "Alterna: fuerte / suave / fuerte / suave × 5.",
+        "El logopeda indica cuándo debe ser fuerte y cuándo suave."
+      ],
+      variaciones: "Usar una pajita para soplar bolitas de papel: intenta meterlas por una portería hecha con bloques."
+    },
+    {
+      titulo: "El globo valiente",
+      objetivo: "Capacidad pulmonar y espiración prolongada",
+      pasos: [
+        "Infla un globo con 3 soplidos máximos.",
+        "Suéltalo y observa cuánto tiempo tarda en desinflarse.",
+        "Ahora: infla el globo y deja salir el aire en un soplido lento y continuo de 10 sg.",
+        "Cuenta en voz alta mientras el aire sale: 1... 2... 3...",
+        "Objetivo: mantener el flujo de aire uniforme hasta el final."
+      ],
+      variaciones: "Dibuja una cara en el globo para que la actividad sea más divertida para niños pequeños."
+    }
+  ],
+  praxias: [
+    {
+      titulo: "El espejo mágico",
+      objetivo: "Movilidad facial global con control visual",
+      pasos: [
+        "Sitúate frente a un espejo grande.",
+        "Sonrisa amplia (sin mostrar dientes) → morritos: ×10 lento.",
+        "Lengua: arriba / abajo / derecha / izquierda: ×8 cada movimiento.",
+        "Mejillas: hincha / succiona: ×8.",
+        "Mandíbula: abre / cierra muy lento: ×10."
+      ],
+      variaciones: "Añadir un pequeño punto de color en el espejo como referencia para que la lengua lo toque cada vez."
+    },
+    {
+      titulo: "La serpiente de la selva",
+      objetivo: "Movilidad y precisión lingual",
+      pasos: [
+        "Imita a una serpiente: saca la lengua rápido y métela: ×10.",
+        "Mueve la lengua de derecha a izquierda tocando cada comisura: ×10.",
+        "Rodea los labios completos con la lengua: ×5 cada sentido.",
+        "Lengua en punta → lengua plana → punta: ×8.",
+        "Con un depresor: el logopeda lo pone a un lado y el paciente toca con la lengua."
+      ],
+      variaciones: "Poner un poco de miel o mermelada en la comisura para que el niño la lama: más motivador."
+    },
+    {
+      titulo: "El globo de las mejillas",
+      objetivo: "Control de mejillas y soplo",
+      pasos: [
+        "Hincha las dos mejillas y aguanta 5 sg: ×8.",
+        "Pasa el aire de mejilla derecha a izquierda: ×10.",
+        "Hincha solo la mejilla derecha: ×5. Solo la izquierda: ×5.",
+        "Mejillas hacia dentro (cara de viejo): aguanta 3 sg: ×8.",
+        "El logopeda toca suavemente la mejilla llena de aire: el paciente resiste."
+      ],
+      variaciones: "Juego: el logopeda intenta 'pinchar' la mejilla con el dedo. El paciente aguanta sin soltar el aire."
+    },
+    {
+      titulo: "El limpiador de dientes",
+      objetivo: "Precisión lingual en distintas zonas orales",
+      pasos: [
+        "La lengua hace de cepillo: limpia dientes superiores por FUERA (izq → der): ×5.",
+        "Limpia dientes superiores por DENTRO: ×5.",
+        "Repite con dientes inferiores por fuera: ×5.",
+        "Repite con dientes inferiores por dentro: ×5.",
+        "Pasa la lengua por el PALADAR de delante hacia atrás: ×5."
+      ],
+      variaciones: "Con un espejo: el paciente observa su lengua mientras trabaja. Para mayor precisión, numera los dientes y pide que vaya del 1 al 8."
+    },
+    {
+      titulo: "El circuito de resistencia",
+      objetivo: "Fuerza muscular orofacial",
+      pasos: [
+        "LABIOS: sostén un lápiz entre labio superior e inferior: 10 sg × 5.",
+        "LENGUA: empuja con la lengua contra la mejilla; el dedo opone resistencia desde fuera: 5 sg × 5 cada lado.",
+        "MANDÍBULA: el logopeda pone una mano bajo el mentón, el paciente intenta abrir la boca contra la resistencia: 3 sg × 5.",
+        "MEJILLAS: succiona con fuerza mientras el logopeda tira suavemente hacia fuera.",
+        "Final: masticación exagerada de chicle (o simulada): 20 veces cada lado."
+      ],
+      variaciones: "Usar un tubito de goma o un guante médico cortado como resistencia para los labios."
+    }
+  ],
+  categorias: [
+    {
+      titulo: "El supermercado exprés",
+      objetivo: "Fluidez verbal en categorías semánticas",
+      pasos: [
+        "El logopeda dice una categoría. El paciente tiene 30 segundos para nombrar todo lo que pueda.",
+        "FRUTAS: manzana, pera, plátano...",
+        "VERDURAS: zanahoria, lechuga, tomate...",
+        "CARNES y PESCADOS: pollo, ternera, salmón...",
+        "El logopeda cuenta y anota. ¿Mejora el récord en la siguiente categoría?"
+      ],
+      variaciones: "Versión competición: el logopeda también juega y el que más diga gana. Versión difícil: solo palabras de más de 2 sílabas."
+    },
+    {
+      titulo: "El intruso escondido",
+      objetivo: "Clasificación semántica y justificación",
+      pasos: [
+        "El logopeda lee una lista de 4 palabras. Una no pertenece a la categoría.",
+        "manzana / pera / zapato / naranja → zapato",
+        "mesa / silla / cama / gato → gato",
+        "tren / coche / árbol / moto → árbol",
+        "El paciente dice cuál es el intruso Y por qué."
+      ],
+      variaciones: "Nivel difícil: el logopeda incluye intrusos no tan obvios. Ej: rosa / margarita / tulipán / sauce (sauce es árbol, no flor). El paciente puede inventar sus propias listas-trampa."
+    },
+    {
+      titulo: "La cadena sin fin",
+      objetivo: "Acceso lexical y flexibilidad semántica",
+      pasos: [
+        "El logopeda dice una categoría (ej: ANIMALES).",
+        "Cada participante dice un animal diferente, sin repetir.",
+        "Si alguien repite o no sabe, pierde un punto.",
+        "Cambiar de categoría cada 2 minutos.",
+        "Categorías: colores / países / nombres propios / marcas de coches / deportes."
+      ],
+      variaciones: "Versión difícil: la siguiente palabra debe empezar por la última letra de la anterior (animales: gato → oso → orca → ardilla...)."
+    },
+    {
+      titulo: "3 pistas, 1 respuesta",
+      objetivo: "Vocabulario receptivo y razonamiento semántico",
+      pasos: [
+        "El logopeda da 3 pistas de más general a más específica.",
+        "Pista 1 (general): Es un animal.",
+        "Pista 2 (media): Vive en el agua.",
+        "Pista 3 (específica): Tiene aletas y escamas.",
+        "El paciente puede responder cuando quiera. Menos pistas = más puntos."
+      ],
+      variaciones: "El paciente prepara sus propias pistas en casa y las trae a la sesión. El logopeda debe adivinar. Mucho más motivador."
+    },
+    {
+      titulo: "El mapa de palabras",
+      objetivo: "Red semántica y asociaciones léxicas",
+      pasos: [
+        "El logopeda escribe una palabra en el centro de un folio: PLAYA.",
+        "El paciente dice todo lo que le viene a la mente relacionado con esa palabra.",
+        "Se van conectando las palabras con flechas formando un mapa.",
+        "Al final, el paciente elige una palabra del mapa y construye una frase.",
+        "Palabras centrales: CASA / INVIERNO / ESCUELA / MÚSICA / MAR."
+      ],
+      variaciones: "Guardar el mapa de cada sesión y ver cómo crece la red semántica a lo largo del tratamiento. Registro visual del progreso."
+    }
+  ],
+  narracion: [
+    {
+      titulo: "¿Qué pasó antes y después?",
+      objetivo: "Organización temporal y uso de conectores",
+      pasos: [
+        "Presenta 4-6 imágenes de una historia desordenadas.",
+        "El paciente las ordena sin ayuda.",
+        "Narra la historia en orden usando: primero / luego / después / finalmente.",
+        "El logopeda hace preguntas: ¿Por qué crees que pasó eso?",
+        "El paciente inventa un título para la historia."
+      ],
+      variaciones: "Sin imágenes: el logopeda describe oralmente 4 eventos y el paciente los ordena de memoria antes de narrar."
+    },
+    {
+      titulo: "El cuento de las 3 palabras",
+      objetivo: "Expresión oral espontánea y creatividad narrativa",
+      pasos: [
+        "El logopeda o el paciente elige 3 palabras al azar (puede ser con dados de historias).",
+        "Ejemplo: DRAGÓN · ZAPATO · LUNA.",
+        "El paciente inventa un cuento que incluya las 3 palabras.",
+        "El cuento debe tener al menos 5 frases con inicio, problema y solución.",
+        "El logopeda escribe el cuento mientras el paciente lo narra."
+      ],
+      variaciones: "Versión colaborativa: el logopeda empieza el cuento con 1-2 frases y el paciente continúa. Se van alternando."
+    },
+    {
+      titulo: "Describe y adivina",
+      objetivo: "Descripción oral detallada y vocabulario",
+      pasos: [
+        "El logopeda muestra una imagen compleja (lámina de escena) solo al paciente.",
+        "El paciente describe la imagen sin mostrarla.",
+        "El logopeda (o un familiar) dibuja lo que el paciente describe.",
+        "Comparar el original y el dibujo.",
+        "Reflexionar: ¿qué información faltó? ¿qué hubiera ayudado?"
+      ],
+      variaciones: "Intercambiar roles. El logopeda describe, el paciente dibuja. Útil para trabajar comprensión auditiva detallada."
+    },
+    {
+      titulo: "El final alternativo",
+      objetivo: "Comprensión narrativa y expresión creativa",
+      pasos: [
+        "El logopeda lee el inicio y el nudo de un cuento conocido (ej: Caperucita).",
+        "Para antes del final.",
+        "El paciente inventa 3 finales diferentes: uno feliz, uno triste, uno sorprendente.",
+        "Debate: ¿cuál final te parece mejor? ¿Por qué?",
+        "El paciente elige el mejor final y lo narra con detalle."
+      ],
+      variaciones: "Cambiar el personaje principal del cuento: ¿cómo sería si Caperucita fuera el lobo? ¿Si la historia pasara en el espacio?"
+    },
+    {
+      titulo: "La entrevista al personaje",
+      objetivo: "Inferencias, comprensión y expresión en rol",
+      pasos: [
+        "Después de leer un cuento, el paciente elige un personaje.",
+        "El logopeda hace de periodista y entrevista al personaje.",
+        "Preguntas: ¿Cómo te sentiste cuando...? ¿Por qué hiciste...? ¿Qué harías diferente?",
+        "El paciente responde en primera persona desde el punto de vista del personaje.",
+        "Grabar la entrevista para escucharla y reflexionar."
+      ],
+      variaciones: "El paciente puede ser el periodista y el logopeda el personaje. Trabaja habilidades pragmáticas: turnos de habla, preguntas abiertas."
+    }
+  ],
+  ritmo: [
+    {
+      titulo: "El metrónomo humano",
+      objetivo: "Prosodia, velocidad y ritmo del habla",
+      pasos: [
+        "El logopeda marca un ritmo con palmadas (lento / medio / rápido).",
+        "El paciente lee en voz alta siguiendo el ritmo marcado.",
+        "Texto: 'Hoy es un día bonito. El sol brilla. Los pájaros cantan.'",
+        "El logopeda aumenta y disminuye el ritmo sin aviso.",
+        "El paciente debe adaptarse inmediatamente."
+      ],
+      variaciones: "Usar un metrónomo real (app gratuita en móvil). Empezar a 60 bpm y subir hasta 100 bpm gradualmente."
+    },
+    {
+      titulo: "Palmear sílabas con música",
+      objetivo: "Conciencia silábica y coordinación temporal",
+      pasos: [
+        "Pon música suave de fondo.",
+        "El logopeda dice una palabra. El paciente da palmadas contando sílabas.",
+        "Bisílabas: ME-SA / GA-TO / LU-NA.",
+        "Trisílabas: MA-RI-PO-SA / CHO-CO-LA-TE.",
+        "El paciente propone palabras y ambos palmean juntos."
+      ],
+      variaciones: "Combinar con movimiento: en lugar de palmadas, dar pasos (cada sílaba = un paso). Para niños muy activos."
+    },
+    {
+      titulo: "La misma frase, 4 caras",
+      objetivo: "Entonación y expresividad",
+      pasos: [
+        "Escribe la frase: 'Hoy no tengo ganas de nada.'",
+        "Dila como si fuera una AFIRMACIÓN normal.",
+        "Dila como si fuera una PREGUNTA.",
+        "Dila como si fuera una EXCLAMACIÓN (sorpresa).",
+        "Dila como si fuera SUSURRADA (secreto)."
+      ],
+      variaciones: "Añadir emociones: dila con ALEGRÍA / con TRISTEZA / con MIEDO / con ENFADO. Grabar las 4 versiones y escucharlas."
+    },
+    {
+      titulo: "Rimas para recitar",
+      objetivo: "Ritmo, prosodia y memoria fonológica",
+      pasos: [
+        "El logopeda lee la rima una vez marcando el ritmo.",
+        "El paciente repite intentando imitar el mismo ritmo.",
+        "Practicar 3 veces hasta memorizarla.",
+        "Recitar de memoria con expresividad.",
+        "Rima: 'Caracol, col, col / saca tus cuernos al sol / sácalos a calentar / que tu madre está detrás.'"
+      ],
+      variaciones: "El paciente inventa una rima nueva cambiando una o dos palabras. El logopeda ayuda a mantener la métrica."
+    },
+    {
+      titulo: "El locutor de radio",
+      objetivo: "Volumen, velocidad y articulación en habla pública",
+      pasos: [
+        "El paciente se convierte en locutor de radio.",
+        "Lee un 'parte meteorológico' inventado en voz alta y clara.",
+        "Texto: 'Buenos días. Hoy en Madrid el tiempo será soleado con temperaturas de 22 grados. Por la tarde pueden aparecer nubes.'",
+        "El logopeda da feedback: ¿se entendió? ¿fue demasiado rápido? ¿demasiado bajo?",
+        "Repetir 3 veces mejorando cada vez."
+      ],
+      variaciones: "Grabar el audio y escucharlo juntos. ¿El paciente se reconoce? ¿Le parece claro? Excelente para la autoescucha."
+    }
+  ]
+};
+
+const TRABALENGUAS = {
+  r: {
+    label: "/ r / vibrante simple",
+    instruccion: "Empieza muy despacio, sin errores. Aumenta la velocidad solo cuando domines el ritmo lento. Si te equivocas, vuelve al inicio de esa línea.",
+    lista: [
+      "El ratón Ramón recorre rincones raros buscando rosas rojas.",
+      "Rodrigo rompe ramas, ramas rompe Rodrigo.",
+      "Rosa recoge rosas rojas, rosas rojas recoge Rosa.",
+      "Rápido rueda el raro río rumoreando entre rocas.",
+      "El loro rubio roba rábanos al rabino del río.",
+      "Mira que mira, mira qué mira el loro mirando al río.",
+      "Rima Rodrigo, rima Rosario, rima el ratón rimando raro.",
+      "Rompió Rodrigo el remo del remero romano en el río.",
+      "La rana Ranita ríe, ríe y ríe en la orilla del río.",
+      "Rojo es el ramo de rosas que recogió Ramona en el risco."
+    ]
+  },
+  rr: {
+    label: "/ rr / vibrante múltiple",
+    instruccion: "Practica primero la vibración sostenida: rrrrrrr (5 segundos). Asegúrate de que la lengua vibra antes de empezar los trabalenguas.",
+    lista: [
+      "Erre con erre cigarro, erre con erre barril, rápido ruedan los carros sobre los rieles del ferrocarril.",
+      "El perro de San Roque no tiene rabo porque Ramón Rodríguez se lo ha robado.",
+      "Parra tenía una perra, la perra de Parra parió; parió la perra de Parra, ¡qué perra parió la Parra!",
+      "El burro de Boria borra y reborra; ¿qué borra el burro de Boria?",
+      "El ferrocarril corre, corre, corre; el ferrocarril no se detiene nunca.",
+      "Por la sierra y la barranquera corre el burro de Ramiro con su carro.",
+      "Rama con ramas, ramas con ramas, el árbol del barranco tiene RAMAS.",
+      "El perro terranova del doctor Torres corría por el barrio de Torregrosa.",
+      "Arriba está el cerro, abajo el arroyo; el perro del burro del barrio de Arroyo."
+    ]
+  },
+  s: {
+    label: "/ s / sibilante",
+    instruccion: "Coloca la lengua detrás de los incisivos inferiores antes de empezar. Siente el soplo continuo y suave de cada /s/.",
+    lista: [
+      "Seis ciegos serenos seguían a Sebastián por la senda del seso.",
+      "Salamanca sabe a salmón salado; salmón salado sabe Salamanca.",
+      "Si Susana sube sola a su casa, ¿cuántos suelos sube Susana sola?",
+      "Soy Sara Sánchez, hermana de Sergio Sánchez, ¿cuántas eses tiene mi nombre?",
+      "Siete sabios sabían siete sabidurías; ¿sabrán los siete sabios las siete sabidurías?",
+      "La sábana santa está en la santa casita de la sierra.",
+      "El cielo está enlosado, ¿quién lo desenlosará? El que lo desenlose buen desenlosador será.",
+      "Sopa de sopa, sopa sabrosa, suma su sabor siendo serenísima.",
+      "Sofía sabe que su sapo sabio saltaba siempre sobre los sauces."
+    ]
+  },
+  l: {
+    label: "/ l / lateral",
+    instruccion: "La lengua toca el paladar justo detrás de los incisivos superiores. El aire pasa por los lados. Articulación limpia y sin tensión.",
+    lista: [
+      "Lola lava la lana, la lana lava Lola.",
+      "Logró Lolita leer lo que Luisa le leyó con la linterna.",
+      "Lalilú, lalilú, la luna llena en el lago azul luce.",
+      "La llama llana lloraba, llorando llamaba la llama al llano.",
+      "El cielo está entoldado, ¿quién lo entoldaría? El entoldador que lo entolde buen entoldador será.",
+      "Lali le llenó el laúd a Lola; Lola le limpió el laúd a Lali.",
+      "El loro lelo de Lola le lamía el labio al lobo.",
+      "Luis le leía la lista de la compra al loro listo de la abuela Lola."
+    ]
+  },
+  ch: {
+    label: "/ ch / africada",
+    instruccion: "La /ch/ es una africada: hay un cierre (como /t/) seguido de una fricción. No es ni /t/ ni /sh/ por separado. Practica el gesto completo.",
+    lista: [
+      "Chiquito chanchito chillaba, chillaba el chanchito chiquito.",
+      "Chana, Chela y Chon comen churros con chocolate en Chinchilla.",
+      "El chico Chencho manchó su coche con chocolate y chicharrones.",
+      "Churi, chiri, chara, ¡qué muchacho tan chiflado que charla y charla!",
+      "¿Cuántos chochos mastica Sancho? Sancho no mastica chochos.",
+      "Charo se ducha con agua caliente cada noche en su duchita.",
+      "El chef Chema echó chiles, chicharrón y chocolate en su salsa china.",
+      "Chacho, chacho, chacho: ¡la chimenea del chalet de Chema echa chispas!"
+    ]
+  },
+  dt: {
+    label: "/ d / y / t / dentales",
+    instruccion: "La /t/ es sorda (sin voz) y la /d/ es sonora (con voz y vibración). Pon la mano en la garganta para sentir la diferencia. La lengua toca los incisivos superiores en ambas.",
+    lista: [
+      "Dado, dedo, dudo, dado: ¿cuántos dados tiene el dado?",
+      "Tito, tato, titiritero, ¿de qué teatro eres tú el titiritero?",
+      "Don Domingo de la Calzada daba dátiles con dedo dado.",
+      "Diego dijo lo que dijo; ¿qué dijo Diego que nadie lo dijo?",
+      "Tito, Tato y Tita tomaban tarta de tomate todos los domingos.",
+      "El duende Dani del dedo delicado danza en el desván.",
+      "Tadeo tardó dos días en tejer un tapete de terciopelo.",
+      "Tres tristes tigres tragan trigo en un trigal al mediodía."
+    ]
+  },
+  pb: {
+    label: "/ p / y / b / bilabiales",
+    instruccion: "La /p/ es sorda (los labios se abren sin voz) y la /b/ es sonora (con vibración en la garganta). Pon un papel frente a los labios: /p/ lo mueve más que /b/.",
+    lista: [
+      "Pepe Pecas pica papas con un pico; con un pico pica papas Pepe Pecas.",
+      "Pablo clavó un clavito. ¿Qué clavito clavó Pablo?",
+      "Pobre burro, burro pobre, pobre burro con su pelo pardo y pelado.",
+      "Beba la baba de la beba, la beba bebe la beba.",
+      "El hipopótamo Hipo está con hipo. ¿Quién le quita el hipo al hipopótamo Hipo?",
+      "Papá pipa pipas, ¿cuántas pipas pipa papá?",
+      "El bebé de Bárbara bebe bebidas en biberón bajo el balcón.",
+      "Pedro Páramo pregunta por el padre de Pablo Pérez en el pueblo."
+    ]
+  }
+};
+
+// =====================================================
+// ESTADO
+// =====================================================
+let cuentoActual = null;
+let cuentosMatch = [];
+let cuentoIdx = 0;
+
+let fichaActual = null;
+
+let actividadActual = null;
+let actividadesMatch = [];
+let actividadIdx = 0;
+
+// =====================================================
+// TABS
+// =====================================================
+function showTab(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+// =====================================================
+// CUENTOS
+// =====================================================
+function generarCuento() {
+  const fonema = document.getElementById('c-fonema').value;
+  const edad = document.getElementById('c-edad').value;
+
+  if (!fonema) {
+    alert('Por favor selecciona un fonema objetivo.');
+    return;
+  }
+
+  cuentosMatch = CUENTOS.filter(c => {
+    const matchFonema = c.fonema === fonema;
+    const matchEdad = !edad || c.edades.some(e => e.includes(edad.split('-')[0]) || edad.split('-')[0] >= e.split('-')[0]);
+    return matchFonema;
+  });
+
+  if (cuentosMatch.length === 0) {
+    document.getElementById('out-cuentos').innerHTML = `
+      <div class="empty-state">
+        <div class="icon">🔍</div>
+        <p>No hay cuentos para esta combinación aún.<br>Prueba otro fonema o edad.</p>
+      </div>`;
+    return;
+  }
+
+  cuentoIdx = 0;
+  renderCuento(cuentosMatch[cuentoIdx]);
+}
+
+function siguienteCuento() {
+  if (cuentosMatch.length === 0) return;
+  cuentoIdx = (cuentoIdx + 1) % cuentosMatch.length;
+  renderCuento(cuentosMatch[cuentoIdx]);
+}
+
+function renderCuento(c) {
+  const textoFormateado = c.texto.replace(/\b([A-ZÁÉÍÓÚÑÜ]{2,})\b/g, '<strong>$1</strong>');
+  const preguntas = c.preguntas.map((p, i) => `<li><span>${i+1}.</span> ${p}</li>`).join('');
+  const notaLineas = c.nota.split('\n').join('<br>');
+
+  document.getElementById('out-cuentos').innerHTML = `
+    <div class="result-title">${c.titulo}</div>
+    <div class="result-meta">
+      <span class="tag">Fonema /${c.fonema}/</span>
+      <span class="tag green">Edades: ${c.edades.join(', ')} años</span>
+      <span class="tag orange">Palabras objetivo en negrita</span>
+    </div>
+
+    <div class="section-label">Cuento terapéutico</div>
+    <div class="cuento-texto">${textoFormateado}</div>
+
+    <div class="section-label">Preguntas de comprensión</div>
+    <ul class="preguntas">${preguntas}</ul>
+
+    <div class="section-label">Nota clínica para el logopeda</div>
+    <div class="nota-clinica"><strong>💡 Sugerencias de uso:</strong>${notaLineas}</div>
+
+    <div class="btn-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn-copy" onclick="copiarTexto('out-cuentos')">📋 Copiar texto</button>
+    </div>`;
+}
+
+// =====================================================
+// FICHAS
+// =====================================================
+function generarFicha() {
+  const area = document.getElementById('f-area').value;
+  if (!area) { alert('Por favor selecciona un área terapéutica.'); return; }
+
+  const ficha = FICHAS[area];
+  if (!ficha) return;
+
+  // Seleccionar 8 ejercicios aleatoriamente si hay más de 8
+  let ejercicios = [...ficha.ejercicios];
+  if (ejercicios.length > 8) {
+    ejercicios = shuffle(ejercicios).slice(0, 8);
+  }
+
+  fichaActual = { ...ficha, ejercicios };
+  renderFicha(fichaActual);
+}
+
+function otraFicha() {
+  generarFicha();
+}
+
+function renderFicha(ficha) {
+  const nivelClass = { 'Básico': 'nivel-basico', 'Medio': 'nivel-medio', 'Avanzado': 'nivel-avanzado', 'Adaptable': 'nivel-basico' };
+
+  const ejerciciosHTML = ficha.ejercicios.map((ej, i) => `
+    <div class="ejercicio">
+      <div class="ejercicio-header">
+        <div class="ej-num">${i+1}</div>
+        <div class="ej-titulo">${ej.titulo}</div>
+        <span class="ej-nivel ${nivelClass[ej.nivel] || 'nivel-basico'}">${ej.nivel}</span>
+      </div>
+      <div class="ejercicio-body">
+        <div class="ej-instrucciones">${ej.instrucciones}</div>
+        <div class="ej-contenido">${ej.contenido}</div>
+      </div>
+    </div>`).join('');
+
+  document.getElementById('out-fichas').innerHTML = `
+    <div class="result-title">${ficha.titulo}</div>
+    <div class="result-meta">
+      <span class="tag">Nivel ${ficha.nivel}</span>
+    </div>
+    <div class="ficha-obj">🎯 <strong>Objetivo:</strong> ${ficha.objetivo}</div>
+
+    ${ejerciciosHTML}
+
+    <div class="criterios-box">✅ <strong>Criterios de éxito:</strong> ${ficha.criterios}</div>
+    <div class="tarea-box">🏠 <strong>Tarea para casa:</strong> ${ficha.tarea}</div>
+
+    <div class="btn-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir ficha</button>
+      <button class="btn-copy" onclick="copiarTexto('out-fichas')">📋 Copiar</button>
+    </div>`;
+}
+
+// =====================================================
+// ACTIVIDADES
+// =====================================================
+function generarActividad() {
+  const tipo = document.getElementById('a-tipo').value;
+  if (!tipo) { alert('Por favor selecciona un tipo de actividad.'); return; }
+
+  actividadesMatch = ACTIVIDADES[tipo];
+  actividadIdx = Math.floor(Math.random() * actividadesMatch.length);
+  renderActividad(actividadesMatch[actividadIdx]);
+}
+
+function otraActividad() {
+  if (!actividadesMatch.length) { generarActividad(); return; }
+  actividadIdx = (actividadIdx + 1) % actividadesMatch.length;
+  renderActividad(actividadesMatch[actividadIdx]);
+}
+
+function renderActividad(act) {
+  const pasosHTML = act.pasos.map((p, i) => `
+    <li><span class="paso-num">${i+1}.</span> ${p}</li>`).join('');
+
+  document.getElementById('out-actividades').innerHTML = `
+    <div class="actividad-card">
+      <div class="act-titulo">${act.titulo}</div>
+      <div class="act-obj">🎯 ${act.objetivo}</div>
+      <ul class="act-pasos">${pasosHTML}</ul>
+      <div class="act-variaciones">🔀 <strong>Variaciones:</strong> ${act.variaciones}</div>
+    </div>
+    <div class="btn-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir</button>
+      <button class="btn-copy" onclick="copiarTexto('out-actividades')">📋 Copiar</button>
+    </div>`;
+}
+
+// =====================================================
+// TRABALENGUAS
+// =====================================================
+function mostrarTrabalenguas() {
+  const fonema = document.getElementById('t-fonema').value;
+  if (!fonema) { alert('Por favor selecciona un fonema.'); return; }
+
+  const data = TRABALENGUAS[fonema];
+  const lista = data.lista.map((t, i) => `
+    <li class="tw-item"><span class="tw-num">${i+1}.</span>${t}</li>`).join('');
+
+  document.getElementById('out-trabalenguas').innerHTML = `
+    <div class="result-title">Trabalenguas con ${data.label}</div>
+    <div class="tw-instruccion">📌 <strong>Instrucción:</strong> ${data.instruccion}</div>
+
+    <div class="section-label">Progresión de dificultad (de más fácil a más difícil)</div>
+    <ul class="tw-list">${lista}</ul>
+
+    <div class="btn-actions">
+      <button class="btn-print" onclick="window.print()">🖨️ Imprimir lista</button>
+      <button class="btn-copy" onclick="copiarTexto('out-trabalenguas')">📋 Copiar</button>
+    </div>`;
+}
+
+// =====================================================
+// UTILIDADES
+// =====================================================
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function copiarTexto(id) {
+  const el = document.getElementById(id);
+  const texto = el.innerText;
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = el.querySelector('.btn-copy');
+    if (btn) { btn.textContent = '✅ Copiado'; setTimeout(() => btn.textContent = '📋 Copiar', 2000); }
+  }).catch(() => alert('No se pudo copiar. Selecciona y copia manualmente.'));
+}
+</script>
+</body>
+</html>
